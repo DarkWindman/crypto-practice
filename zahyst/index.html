@@ -255,7 +255,7 @@
    Адреса веб-застосунку Google Apps Script (закінчується на /exec).
    Поки рядок порожній, сторінка працює в демо-режимі з вигаданими даними.
    ───────────────────────────────────────────────────────────────────── */
-const API_URL = '';
+const API_URL = 'https://script.google.com/a/macros/edu.kpi.ua/s/AKfycbxQI-plscTSKm7v3W8crrkszYs5V1-Scmmr3-yCLTE6b2PU7Bj9EBRFtF7O4luLVb0-Tw/exec';
 
 const STORE = 'zahyst-v1';
 const $ = (id) => document.getElementById(id);
@@ -573,8 +573,8 @@ async function demo(payload) {
       ok: true,
       title: 'Запис на захист робіт',
       description: 'Оберіть вільний час і запишіться. На одну роботу — один запис.',
-      groups: ['ФБ-31', 'ФБ-32', 'ФБ-33', 'ФБ-34', 'ФБ-35', 'Повторне вивчення'],
-      works: ['Контрольна робота', 'Розрахункова робота'],
+      groups: ['ФБ-41', 'ФБ-42', 'ФБ-43', 'ФБ-44', 'ФБ-45', 'ФБ-46'],
+      works: ['Розрахункова робота', 'Іспит'],
       showNames: false,
       slots: db.slots.map((s) => Object.assign({}, s)),
     };
