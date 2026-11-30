@@ -16,6 +16,7 @@
 |---|---|
 | `index.html`, `css/style.css`, `js/app.js` | сторінка, стиль, логіка (без збирання й залежностей) |
 | `data/test-2027-1.js`, `data/test-2027-2.js` | тренувальні варіанти 2027, по 30 завдань |
+| `data/test-2027-3.js`, `data/test-2027-4.js` | варіанти 3 і 4 за зразком завдань 2023 року, по 20 завдань |
 | `data/past.js` | збірка минулих років |
 | `data/memes.js`, `memes/` | меми: які картинки, з якими підписами і де показувати |
 
@@ -54,4 +55,5 @@
 У розділі «Минулі роки» — 11 завдань із комплекту ЄДКІ 2023 року, що стосуються тем курсу (офіційних ключів
 у комплекті немає, відповіді й розв'язання визначено викладачем), і два завдання за зразками НМЦ ВФПО в переказі.
 
-Ключі: варіант 1 — `BCACBDABCDABCACDBCBBDADCCABCAD`, варіант 2 — `DABDBDCDCBCAACBBCDBCCBCADBCADB`.
+Ключі: варіант 1 — `BCACBDABCDABCACDBCBBDADCCABCAD`, варіант 2 — `DABDBDCDCBCAACBBCDBCCBCADBCADB`,
+варіант 3 — `ACDBCBDABDCBCDACBACD`, варіант 4 — `CBDCABDCBADBACDBCADB`.

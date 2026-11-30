@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{zkdl-presentation-template}[2025/03/06 DL Crypto Template]
+\ProvidesClass{zkdl-presentation-template}[2025/03/06 Crypto Presentation Template]
 
 % --- Beamer settings ---
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{beamer}}

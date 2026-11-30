@@ -1,0 +1,75 @@
+# Публікує на GitHub Pages лише сайти з цього репозиторію:
+#   edki/   — підготовка до ЄДКІ
+#   zahyst/ — запис на захист робіт
+# Увімкнення: Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "edki/**"
+      - "zahyst/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # git clone сам визначає формат об'єктів репозиторію (SHA-1 чи SHA-256),
+      # тому тут не використано actions/checkout.
+      - name: Get the sources
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" src
+
+      - name: Collect the site
+        run: |
+          mkdir _site
+          cp -r src/edki src/zahyst _site/
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="uk">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Криптографія</title>
+          <style>
+            body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 1rem;
+                   background: #f7f3fc; color: #241b33; font: 1.125rem/1.5 system-ui, sans-serif; text-align: center; }
+            h1 { margin: 0 0 .5rem; font-size: 1.75rem; }
+            a { display: block; padding: .9rem 1.5rem; border-radius: 999px; background: #7a56b8;
+                color: #fff; text-decoration: none; font-weight: 600; }
+            a:hover { background: #5d3d99; }
+          </style>
+          <h1>Криптографія</h1>
+          <a href="edki/">Підготовка до ЄДКІ</a>
+          <a href="zahyst/">Запис на захист робіт</a>
+          </html>
+          EOF
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -178,7 +178,7 @@
         '<span class="rune r1">$x^2 \\equiv a \\pmod p$</span><span class="rune r2">$a^{\\varphi(n)} \\equiv 1$</span>' +
         '<span class="rune r3">$g^{ab} \\bmod p$</span><span class="rune r4">$\\sqrt{a}$</span><span class="rune r5">$\\gcd(a, n) = 1$</span>' +
         '<div class="inner"><div class="ptext">' +
-          '<p class="tagline">Не просто сесія…<br><b>100 завдань. 120 хвилин.</b></p>' +
+          '<p class="tagline">Згадати крипту…<br><b>поверх за поверхом.</b></p>' +
           '<h1><span class="h-xl">Підготовка до ЄДКІ</span></h1>' +
           '<p class="psub">Теорія чисел, математичні основи та криптографія</p>' +
           '<p class="pevent">Спеціальність «Кібербезпека та захист інформації», бакалаврський рівень</p>' +
@@ -193,7 +193,7 @@
       "</section>" +
       '<div class="frame">' +
         '<div class="grid">' +
-          block("Тести", "<p>Два тренувальні варіанти 2027 року по 30 завдань із таймером, навігацією та розбором кожного розв'язання.</p><a class=\"btn\" href=\"#/tests\">До тестів</a>") +
+          block("Тести", "<p>" + DATA.tests.length + " тренувальні варіанти 2027 року з таймером, навігацією та розбором кожного розв'язання.</p><a class=\"btn\" href=\"#/tests\">До тестів</a>") +
           block("За темами", "<p>Усі " + nQ + " тестових завдань, згруповані за пунктами програми: відповідь і розв'язання одразу після вибору.</p><a class=\"btn\" href=\"#/train\">Обрати тему</a>", "example") +
           block("Минулі роки", "<p>Завдання ЄДКІ 2023 року за темами курсу — з відповідями та розв'язаннями.</p><a class=\"btn\" href=\"#/past\">До збірки</a>", "alert") +
         "</div><br>" +
@@ -216,7 +216,7 @@
       const last = res ? "<p><b>Останній результат:</b> " + res.score + " із " + res.total + " (" + Math.round(100 * res.score / res.total) + " %)</p>" : "";
       const label = run ? "Продовжити" : res ? "Пройти ще раз" : "Розпочати";
       return block(t.variant,
-        "<p>" + t.questions.length + " завдань · " + t.minutes + " хвилин · одна правильна відповідь із чотирьох.</p>" + last +
+        "<p>" + t.questions.length + " завдань · " + t.minutes + " хвилин · одна правильна відповідь із чотирьох.</p>" + (t.note ? '<p class="muted">' + t.note + "</p>" : "") + last +
         '<a class="btn" href="#/test/' + t.id + '">' + label + "</a>", "", '<span class="badge">2027</span>');
     }).join("");
     render('<div class="frame"><h2 class="frametitle">Тести</h2>' +

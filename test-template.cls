@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{test-template}[2024/07/09 ZKDL Template]
+\ProvidesClass{test-template}[2024/07/09 Test Template]
 
 % --- Defining the basic article style ---
 \providecommand\mtfntsize{12pt}
@@ -127,7 +127,7 @@
 
 % --- Footers ---
 \RequirePackage{fancyhdr}
-\lhead{Distributed Lab}
+\lhead{Cryptography Course}
 \rhead{Entrance Test}
 \cfoot{Page \thepage}
 \renewcommand{\headrulewidth}{1.25pt}
