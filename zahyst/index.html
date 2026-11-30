@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запис на захист робіт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #f7f3fc;
+    --paper: #ffffff;
+    --ink: #241b33;
+    --muted: #6b6179;
+    --lilac: #7a56b8;
+    --lilac-deep: #5d3d99;
+    --lilac-soft: #e9defa;
+    --line: #d9cdea;
+    --ok: #256b4e;
+    --bad: #a62e45;
+    --body: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --display: "Unbounded", "Onest", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 1rem/1.5 var(--body);
+  }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* Шапка */
+  .top { background: var(--lilac); color: #fff; padding: 2.25rem 0 2rem; }
+  .top h1 {
+    margin: 0;
+    font: 600 clamp(1.5rem, 5vw, 2.25rem)/1.15 var(--display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .top p { margin: .75rem 0 0; max-width: 34rem; color: #f1e9fd; }
+
+  main.wrap { padding-top: 1.75rem; padding-bottom: 2rem; }
+
+  .notice {
+    margin: 0 0 1.25rem;
+    padding: .75rem 1rem;
+    border: 1.5px dashed var(--lilac);
+    border-radius: 12px;
+    font-size: .9375rem;
+  }
+
+  /* Мої записи */
+  .mine { margin-bottom: 1.75rem; }
+  .ticket {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .25rem 1rem;
+    align-items: center;
+    padding: 1rem 1.125rem;
+    background: var(--paper);
+    border: 1.5px solid var(--lilac);
+    border-left-width: 8px;
+    border-radius: 14px;
+  }
+  .ticket + .ticket { margin-top: .625rem; }
+  .ticket-when { font: 500 1.0625rem/1.3 var(--display); }
+  .ticket-what { grid-column: 1; color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere; }
+  .ticket-what b { color: var(--ink); font-weight: 600; letter-spacing: .06em; }
+  .ticket button { grid-column: 2; grid-row: 1 / span 2; }
+
+  /* Форма */
+  fieldset { margin: 0 0 1.75rem; padding: 0; border: 0; min-width: 0; }
+  legend, .mine h2 {
+    padding: 0;
+    margin: 0 0 .75rem;
+    font: 500 1.125rem/1.3 var(--display);
+  }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: .875rem 1rem; }
+  .field { display: grid; gap: .3rem; }
+  .field.wide { grid-column: 1 / -1; }
+  .field label { font-weight: 500; font-size: .9375rem; }
+  .field small { color: var(--muted); font-weight: 400; }
+  legend small { font: 400 .875rem/1.3 var(--body); color: var(--muted); margin-left: .35rem; }
+  input[type="text"], select {
+    width: 100%;
+    padding: .65rem .8rem;
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+  }
+  input[type="text"]:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--lilac);
+    outline-offset: 2px;
+  }
+
+  /* Слоти */
+  .day { margin: 1.25rem 0 .5rem; font: 600 1rem/1.3 var(--body); }
+  .day:first-child { margin-top: 0; }
+  .day::first-letter, .ticket-when::first-letter { text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .625rem; }
+
+  .slot {
+    position: relative;
+    display: grid;
+    gap: .35rem;
+    align-content: start;
+    padding: .8rem .9rem .85rem;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .slot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .slot:hover { border-color: var(--lilac); }
+  .slot:focus-within { outline: 3px solid var(--lilac); outline-offset: 2px; }
+  .slot.is-picked { background: var(--lilac-soft); border-color: var(--lilac-deep); box-shadow: inset 0 0 0 1px var(--lilac-deep); }
+  .slot.is-off { background: transparent; border-style: dashed; cursor: not-allowed; color: var(--muted); }
+  .slot.is-off:hover { border-color: var(--line); }
+
+  .slot-time { font: 500 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
+  .slot-free { font-size: .9375rem; color: var(--ok); font-weight: 500; }
+  .slot.is-off .slot-free { color: var(--muted); }
+  .slot-note, .slot-names { font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+
+  /* Місця: зафарбована крапка — вільно, порожня — зайнято */
+  .seats { display: flex; flex-wrap: wrap; gap: 4px; }
+  .seat { width: 10px; height: 10px; border-radius: 50%; background: var(--lilac); }
+  .seat.taken { background: transparent; box-shadow: inset 0 0 0 1.5px #b9acd0; }
+
+  .empty { padding: 1.25rem; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--muted); }
+  .empty button { margin-top: .75rem; }
+
+  .error { margin: 0 0 1rem; padding: .75rem 1rem; background: #fbeaee; color: var(--bad); border-radius: 12px; font-weight: 500; }
+
+  /* Панель підтвердження */
+  .bar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 -1.25rem;
+    padding: .875rem 1.25rem;
+    background: var(--page);
+    border-top: 1.5px solid var(--line);
+  }
+  .bar span { color: var(--muted); font-size: .9375rem; }
+
+  button {
+    padding: .7rem 1.15rem;
+    font: 600 1rem/1.2 var(--body);
+    color: #fff;
+    background: var(--lilac);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--lilac-deep); }
+  button:disabled { background: #cfc6dc; cursor: not-allowed; }
+  button.quiet { color: var(--lilac-deep); background: transparent; box-shadow: inset 0 0 0 1.5px var(--lilac); }
+  button.quiet:hover { background: var(--lilac-soft); }
+  button.quiet.sure { color: #fff; background: var(--bad); box-shadow: none; }
+
+  details { margin-top: 2rem; color: var(--muted); }
+  summary { cursor: pointer; width: fit-content; border-radius: 4px; }
+  .bycode { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: .75rem; }
+  .bycode input { flex: 1 1 12rem; text-transform: uppercase; letter-spacing: .06em; }
+  #codeMsg { margin: .625rem 0 0; }
+
+  @media (max-width: 34rem) {
+    .fields { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .slot-time { font-size: 1.25rem; }
+    .ticket { grid-template-columns: 1fr; }
+    .ticket button { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .5rem; }
+    .bar button { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1 id="title">Запис на захист робіт</h1>
+    <p id="desc"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="demo" class="notice" hidden>Демо-режим: записи не зберігаються. Щоб увімкнути справжній запис, вставте адресу веб-застосунку в <code>API_URL</code> у коді сторінки.</p>
+
+  <section id="mine" class="mine" aria-live="polite" tabindex="-1" hidden>
+    <h2>Ваші записи</h2>
+    <div id="mineList"></div>
+  </section>
+
+  <form id="form" novalidate>
+    <fieldset>
+      <legend>Хто записується</legend>
+      <div class="fields">
+        <div class="field wide">
+          <label for="name">Прізвище та ім’я</label>
+          <input type="text" id="name" autocomplete="name" maxlength="100" required>
+        </div>
+        <div class="field" id="groupField">
+          <label for="group">Група</label>
+          <select id="group"></select>
+        </div>
+        <div class="field" id="workField">
+          <label for="work">Робота</label>
+          <select id="work"></select>
+        </div>
+        <div class="field wide">
+          <label for="comment">Коментар <small>(необов’язково: варіант, тема тощо)</small></label>
+          <input type="text" id="comment" maxlength="200">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Коли <small>за київським часом</small></legend>
+      <div id="slots" aria-live="polite"><p class="empty">Завантажую розклад…</p></div>
+    </fieldset>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="bar">
+      <span id="choice">Час не обрано</span>
+      <button type="submit" id="submit" disabled>Оберіть час</button>
+    </div>
+  </form>
+
+  <details>
+    <summary>Скасувати запис за кодом</summary>
+    <form id="codeForm" class="bycode">
+      <input type="text" id="code" maxlength="20" aria-label="Код скасування" placeholder="Код скасування" autocomplete="off">
+      <button type="submit" class="quiet">Скасувати запис</button>
+    </form>
+    <p id="codeMsg" role="status"></p>
+  </details>
+</main>
+
+<script>
+/* ─────────────────────────────────────────────────────────────────────
+   Адреса веб-застосунку Google Apps Script (закінчується на /exec).
+   Поки рядок порожній, сторінка працює в демо-режимі з вигаданими даними.
+   ───────────────────────────────────────────────────────────────────── */
+const API_URL = '';
+
+const STORE = 'zahyst-v1';
+const $ = (id) => document.getElementById(id);
+const state = { data: null, picked: '', busy: false };
+
+/* ── Локальна пам'ять браузера: профіль і власні записи ── */
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+}
+function save(patch) {
+  try { localStorage.setItem(STORE, JSON.stringify(Object.assign(load(), patch))); } catch (e) { /* приватний режим */ }
+}
+
+/* ── Запити ── */
+async function call(payload) {
+  if (!API_URL) return demo(payload);
+  // POST іде як text/plain: так браузер не робить preflight, який Apps Script не підтримує.
+  const res = payload
+    ? await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+    : await fetch(API_URL + '?t=' + Date.now());
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+/* ── Дрібниці ── */
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+const keyOf = (s) => s.date + ' ' + s.time;
+function toDate(date, time) {
+  const [d, m, y] = date.split('.').map(Number);
+  const [h, min] = (time || '00:00').split(':').map(Number);
+  return new Date(y, m - 1, d, h, min);
+}
+const dayFmt = new Intl.DateTimeFormat('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+const longDay = (date) => dayFmt.format(toDate(date));
+
+/* ── Відмальовування ── */
+function fillSelect(select, field, items, placeholder, remembered) {
+  const current = select.value || remembered || '';
+  select.replaceChildren(el('option', '', placeholder));
+  select.firstChild.value = '';
+  items.forEach((item) => select.append(el('option', '', item)));
+  select.value = items.includes(current) ? current : '';
+  field.hidden = items.length === 0;
+}
+
+function render() {
+  const d = state.data;
+  const profile = load().profile || {};
+  document.title = d.title;
+  $('title').textContent = d.title;
+  $('desc').textContent = d.description;
+  $('desc').hidden = !d.description;
+  fillSelect($('group'), $('groupField'), d.groups, 'Оберіть групу', profile.group);
+  fillSelect($('work'), $('workField'), d.works, 'Оберіть роботу', '');
+  renderSlots();
+  renderMine();
+}
+
+function renderSlots() {
+  const d = state.data;
+  const box = $('slots');
+  const group = $('group').value;
+  const work = $('work').value;
+  const fits = (s) =>
+    (!group || !s.groups.length || s.groups.includes(group)) &&
+    (!work || !s.works.length || s.works.includes(work));
+  const shown = d.slots.filter(fits);
+
+  if (!shown.some((s) => keyOf(s) === state.picked && s.taken < s.capacity && !s.closed)) state.picked = '';
+  box.replaceChildren();
+
+  if (!shown.length) {
+    box.append(el('p', 'empty', d.slots.length
+      ? 'Для цієї групи й роботи слотів зараз немає. Спробуйте змінити вибір вище або зазирніть пізніше.'
+      : 'Слотів для запису поки немає. Зазирніть пізніше.'));
+    updateBar();
+    return;
+  }
+
+  let day = '';
+  let grid;
+  shown.forEach((s) => {
+    if (s.date !== day) {
+      day = s.date;
+      box.append(el('h3', 'day', longDay(s.date)));
+      grid = el('div', 'grid');
+      box.append(grid);
+    }
+    grid.append(slotCard(s));
+  });
+  updateBar();
+}
+
+function slotCard(s) {
+  const free = Math.max(0, s.capacity - s.taken);
+  const off = free === 0 || s.closed;
+  const card = el('label', 'slot' + (off ? ' is-off' : '') + (keyOf(s) === state.picked ? ' is-picked' : ''));
+
+  const radio = el('input');
+  radio.type = 'radio';
+  radio.name = 'slot';
+  radio.value = keyOf(s);
+  radio.disabled = off;
+  radio.checked = keyOf(s) === state.picked;
+  card.append(radio, el('span', 'slot-time', s.time));
+
+  if (s.capacity <= 12) {
+    const seats = el('span', 'seats');
+    seats.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < s.capacity; i++) seats.append(el('i', 'seat' + (i < free ? '' : ' taken')));
+    card.append(seats);
+  }
+
+  card.append(el('span', 'slot-free',
+    s.closed ? 'Запис закрито' : free === 0 ? 'Місць немає' : 'Вільно ' + free + ' із ' + s.capacity));
+
+  const limits = [s.works.join(', '), s.groups.join(', ')].filter(Boolean).join('; ');
+  if (limits) card.append(el('span', 'slot-note', 'Лише ' + limits));
+  if (s.note) card.append(el('span', 'slot-note', s.note));
+  if (s.names && s.names.length) {
+    card.append(el('span', 'slot-names', 'Записані: ' + s.names.map((n) => n.name).join(', ')));
+  }
+  return card;
+}
+
+function updateBar() {
+  const slot = state.data && state.data.slots.find((s) => keyOf(s) === state.picked);
+  $('choice').textContent = slot ? longDay(slot.date) + ', ' + slot.time : 'Час не обрано';
+  $('submit').textContent = state.busy ? 'Записую…'
+    : slot ? 'Записатися на ' + slot.date.slice(0, 5) + ' о ' + slot.time : 'Оберіть час';
+  $('submit').disabled = !slot || state.busy;
+}
+
+function renderMine() {
+  const cutoff = Date.now() - 12 * 3600000;
+  const mine = (load().mine || []).filter((b) => toDate(b.date, b.time).getTime() > cutoff);
+  const list = $('mineList');
+  list.replaceChildren();
+  $('mine').hidden = mine.length === 0;
+
+  mine.forEach((b) => {
+    const t = el('div', 'ticket');
+    t.append(el('div', 'ticket-when', longDay(b.date) + ', ' + b.time));
+
+    const what = el('div', 'ticket-what');
+    what.append([b.work, b.name, b.group].filter(Boolean).join(', ') + '. Код скасування: ', el('b', '', b.code));
+    if (b.note) what.append(el('div', '', b.note));
+    t.append(what);
+
+    const btn = el('button', 'quiet', 'Скасувати запис');
+    btn.type = 'button';
+    btn.addEventListener('click', () => askCancel(btn, b.code));
+    t.append(btn);
+    list.append(t);
+  });
+}
+
+/* ── Дії ── */
+function showError(text, focusId) {
+  $('error').textContent = text || '';
+  $('error').hidden = !text;
+  if (text && focusId) $(focusId).focus();
+}
+
+async function refresh() {
+  try {
+    const data = await call();
+    if (!data.ok) throw new Error(data.error);
+    state.data = data;
+    render();
+  } catch (e) {
+    if (state.data) return;                       // тло: лишаємо попередній розклад
+    const box = $('slots');
+    box.replaceChildren();
+    const p = el('p', 'empty', 'Не вдалося завантажити розклад. Перевірте з’єднання і спробуйте ще раз. ');
+    const again = el('button', 'quiet', 'Завантажити ще раз');
+    again.type = 'button';
+    again.addEventListener('click', () => { box.replaceChildren(el('p', 'empty', 'Завантажую розклад…')); refresh(); });
+    p.append(el('br'), again);
+    box.append(p);
+  }
+}
+
+async function book(event) {
+  event.preventDefault();
+  if (state.busy) return;
+  const d = state.data;
+  const slot = d && d.slots.find((s) => keyOf(s) === state.picked);
+  const name = $('name').value.replace(/\s+/g, ' ').trim();
+
+  if (name.length < 5 || !name.includes(' ')) return showError('Вкажіть прізвище та ім’я.', 'name');
+  if (d.groups.length && !$('group').value) return showError('Оберіть групу.', 'group');
+  if (d.works.length && !$('work').value) return showError('Оберіть роботу, яку захищаєте.', 'work');
+  if (!slot) return showError('Оберіть час.');
+  showError('');
+
+  state.busy = true;
+  updateBar();
+  try {
+    const res = await call({
+      action: 'book', name, group: $('group').value, work: $('work').value,
+      comment: $('comment').value.trim(), date: slot.date, time: slot.time,
+    });
+    if (res.ok) {
+      const mem = load();
+      save({
+        profile: { name, group: $('group').value },
+        mine: (mem.mine || []).concat(Object.assign({ code: res.code }, res.booking)),
+      });
+      state.picked = '';
+      $('comment').value = '';
+      $('work').value = '';
+    } else {
+      showError(res.error);
+    }
+    await refresh();
+    if (res.ok) {
+      $('mine').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('mine').focus({ preventScroll: true });
+    }
+  } catch (e) {
+    showError('Не вдалося надіслати запис. Перевірте з’єднання і спробуйте ще раз.');
+  } finally {
+    state.busy = false;
+    updateBar();
+  }
+}
+
+/* Скасування з картки: перший клік питає, другий підтверджує. */
+function askCancel(btn, code) {
+  if (!btn.classList.contains('sure')) {
+    btn.classList.add('sure');
+    btn.textContent = 'Так, скасувати';
+    setTimeout(() => { btn.classList.remove('sure'); btn.textContent = 'Скасувати запис'; }, 5000);
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Скасовую…';
+  cancel(code).then((res) => {
+    if (!res.ok) showError(res.error);
+    refresh();
+  });
+}
+
+async function cancel(code) {
+  let res;
+  try {
+    res = await call({ action: 'cancel', code });
+  } catch (e) {
+    return { ok: false, error: 'Не вдалося скасувати запис. Перевірте з’єднання і спробуйте ще раз.' };
+  }
+  // Якщо запису вже немає на сервері, прибираємо його й тут.
+  if (res.ok || /немає/.test(res.error || '')) {
+    save({ mine: (load().mine || []).filter((b) => b.code !== code) });
+  }
+  return res;
+}
+
+/* ── Події ── */
+$('form').addEventListener('submit', book);
+$('slots').addEventListener('change', (e) => {
+  if (e.target.name !== 'slot') return;
+  state.picked = e.target.value;
+  document.querySelectorAll('.slot').forEach((c) => c.classList.toggle('is-picked', c.contains(e.target)));
+  showError('');
+  updateBar();
+});
+$('group').addEventListener('change', renderSlots);
+$('work').addEventListener('change', renderSlots);
+$('codeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const code = $('code').value.trim().toUpperCase();
+  if (!code) return;
+  $('codeMsg').textContent = 'Скасовую…';
+  const res = await cancel(code);
+  $('codeMsg').textContent = res.ok ? 'Запис скасовано.' : res.error;
+  if (res.ok) $('code').value = '';
+  refresh();
+});
+
+/* ─────────────────────────────────────────────────────────────────────
+   Демо-режим: імітація сервера в пам'яті, щоб сторінку можна було
+   подивитися до розгортання скрипта. З реальним API_URL не використовується.
+   ───────────────────────────────────────────────────────────────────── */
+const demoDb = (() => {
+  const day = (n) => {
+    const t = new Date(Date.now() + n * 86400000);
+    return String(t.getDate()).padStart(2, '0') + '.' + String(t.getMonth() + 1).padStart(2, '0') + '.' + t.getFullYear();
+  };
+  const slot = (date, time, capacity, taken, works, groups, note) =>
+    ({ date, time, capacity, taken, works, groups, note, closed: false });
+  return {
+    bookings: {},
+    slots: [
+      slot(day(3), '10:00', 5, 5, [], [], ''),
+      slot(day(3), '10:30', 5, 3, [], [], ''),
+      slot(day(3), '11:00', 5, 1, [], [], ''),
+      slot(day(3), '11:30', 5, 0, ['Розрахункова робота'], ['ФБ-31', 'ФБ-32', 'ФБ-33'], ''),
+      slot(day(5), '14:00', 3, 2, [], [], 'Посилання на зустріч надійде в Classroom'),
+      slot(day(5), '14:20', 3, 0, [], [], ''),
+    ],
+  };
+})();
+
+async function demo(payload) {
+  await new Promise((r) => setTimeout(r, 350));
+  const db = demoDb;
+  if (!payload) {
+    return {
+      ok: true,
+      title: 'Запис на захист робіт',
+      description: 'Оберіть вільний час і запишіться. На одну роботу — один запис.',
+      groups: ['ФБ-31', 'ФБ-32', 'ФБ-33', 'ФБ-34', 'ФБ-35', 'Повторне вивчення'],
+      works: ['Контрольна робота', 'Розрахункова робота'],
+      showNames: false,
+      slots: db.slots.map((s) => Object.assign({}, s)),
+    };
+  }
+  if (payload.action === 'book') {
+    const s = db.slots.find((x) => x.date === payload.date && x.time === payload.time);
+    if (!s || s.taken >= s.capacity) return { ok: false, error: 'На цей час місць уже немає. Оберіть інший.' };
+    s.taken += 1;
+    const code = 'DEMO' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    db.bookings[code] = s;
+    return { ok: true, code, booking: { date: s.date, time: s.time, name: payload.name, group: payload.group, work: payload.work, note: s.note } };
+  }
+  if (payload.action === 'cancel') {
+    const s = db.bookings[payload.code];
+    if (!s) return { ok: false, error: 'Запису з таким кодом немає. Можливо, його вже скасовано.' };
+    s.taken -= 1;
+    delete db.bookings[payload.code];
+    return { ok: true };
+  }
+  return { ok: false, error: 'Невідома дія.' };
+}
+
+/* ── Старт ── */
+$('name').value = (load().profile || {}).name || '';
+$('demo').hidden = Boolean(API_URL);
+refresh();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.data) refresh(); });
+</script>
+</body>
+</html>
